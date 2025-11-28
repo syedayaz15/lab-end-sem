@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Projects Gallery</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+  <section class="max-w-6xl mx-auto p-4">
+    <h2 class="text-2xl font-semibold mb-4">Student Projects — Image Gallery</h2>
+
+    <div id="gallery" class="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"></div>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    
+    <!-- Backdrop -->
+    <div id="backdrop" class="absolute inset-0 bg-black bg-opacity-60"></div>
+
+    <div class="relative z-10 max-w-4xl w-full bg-white rounded-lg shadow-xl overflow-hidden">
+      
+      <div class="flex items-start justify-between p-3 border-b">
+        <div>
+          <h3 id="modal-title" class="text-lg font-semibold"></h3>
+          <p id="modal-desc" class="text-sm text-gray-600"></p>
+        </div>
+
+        <button id="closeBtn" class="p-2 rounded-md hover:bg-gray-100">✕</button>
+      </div>
+
+      <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <div class="md:col-span-2 flex items-center justify-center">
+          <img id="modal-img" class="max-h-[65vh] w-full object-contain" />
+        </div>
+
+        <aside class="md:col-span-1">
+
+          <div class="flex justify-between items-center mb-3">
+            <button id="prevBtn" class="px-3 py-2 rounded-md hover:bg-gray-100">◀ Prev</button>
+            <button id="nextBtn" class="px-3 py-2 rounded-md hover:bg-gray-100">Next ▶</button>
+          </div>
+
+          <div class="text-sm text-gray-700">
+            <strong>Details</strong>
+            <p id="side-desc" class="mt-2"></p>
+            <p class="mt-3 text-xs text-gray-500">Use ← → arrows, Esc to close.</p>
+          </div>
+
+          <div class="mt-4">
+            <h4 class="text-sm font-medium">Other thumbnails</h4>
+            <div id="thumbs" class="mt-2 grid grid-cols-4 gap-2"></div>
+          </div>
+
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    const images = [
+      { id: 1, src: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop", title: "Solar Car Project", description: "Solar-powered RC car built by Team A" },
+      { id: 2, src: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1200&auto=format&fit=crop", title: "Smart Home Prototype", description: "IoT-based home automation" },
+      { id: 3, src: "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?q=80&w=1200&auto=format&fit=crop", title: "Health App UI", description: "Mobile app UX for patient monitoring" },
+      { id: 4, src: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1200&auto=format&fit=crop", title: "Robotics Arm", description: "6-DOF robotic arm for pick-and-place" },
+      { id: 5, src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop", title: "Data Viz Dashboard", description: "Interactive dashboard for sales analytics" },
+      { id: 6, src: "https://images.unsplash.com/photo-1547658719-da2b51169166?q=80&w=1200&auto=format&fit=crop", title: "Greenhouse Monitor", description: "Sensor network for plant monitoring" },
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modal-img");
+    const modalTitle = document.getElementById("modal-title");
+    const modalDesc = document.getElementById("modal-desc");
+    const sideDesc = document.getElementById("side-desc");
+    const thumbs = document.getElementById("thumbs");
+
+    let current = 0;
+
+    function openModal(index) {
+      current = index;
+      const img = images[index];
+
+      modalImg.src = img.src;
+      modalTitle.textContent = img.title;
+      modalDesc.textContent = img.description;
+      sideDesc.textContent = img.description;
+
+      modal.classList.remove("hidden");
+      loadThumbnails();
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+    }
+
+    function next() {
+      current = (current + 1) % images.length;
+      openModal(current);
+    }
+
+    function prev() {
+      current = (current - 1 + images.length) % images.length;
+      openModal(current);
+    }
+
+    function loadGallery() {
+      images.forEach((img, index) => {
+        const btn = document.createElement("button");
+        btn.className = "group relative overflow-hidden rounded-lg";
+        btn.innerHTML = `
+          <img src="${img.src}" class="w-full h-40 object-cover" />
+          <div class="absolute left-2 bottom-2 text-xs text-white">${img.title}</div>
+        `;
+        btn.onclick = () => openModal(index);
+        gallery.appendChild(btn);
+      });
+    }
+
+    function loadThumbnails() {
+      thumbs.innerHTML = "";
+      images.forEach((img, index) => {
+        const t = document.createElement("button");
+        t.className = `rounded-md overflow-hidden border ${index === current ? "ring-2 ring-indigo-400" : ""}`;
+        t.innerHTML = `<img src="${img.src}" class="w-full h-16 object-cover" />`;
+        t.onclick = () => openModal(index);
+        thumbs.appendChild(t);
+      });
+    }
+
+    document.getElementById("closeBtn").onclick = closeModal;
+    document.getElementById("backdrop").onclick = closeModal;
+    document.getElementById("nextBtn").onclick = next;
+    document.getElementById("prevBtn").onclick = prev;
+
+    document.addEventListener("keydown", (e) => {
+      if (modal.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    });
+
+    loadGallery();
+  </script>
+
+</body>
+</html>
